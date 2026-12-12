@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SlopGate — AI-slop PR triage for maintainers</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+         background: #f6f7f9; color: #1a1d21; }
+  header { background: #14181d; color: #fff; padding: 18px 24px; }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: .5px; }
+  header h1 .gate { color: #ff5a5a; }
+  header p { margin: 6px 0 0; color: #b9c0c8; font-size: 14px; max-width: 900px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px 20px 60px; }
+  .banner { background: #fff3cd; border: 1px solid #e6c65a; border-radius: 8px;
+            padding: 10px 14px; font-size: 14px; margin-bottom: 14px; }
+  .banner b { color: #6b5300; }
+  .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+  .counts { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
+  .count { background: #fff; border: 1px solid #ddd; border-radius: 8px;
+           padding: 10px 16px; min-width: 120px; }
+  .count .n { font-size: 24px; font-weight: 700; }
+  .count .l { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: .5px; }
+  .filters { margin: 8px 0 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .filters button, .actions button, .triage button {
+    border: 1px solid #bbb; background: #fff; border-radius: 20px;
+    padding: 7px 14px; font-size: 14px; cursor: pointer; }
+  .filters button.active { background: #14181d; color: #fff; border-color: #14181d; }
+  .actions { margin: 0 0 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .actions button.primary { background: #14181d; color: #fff; border-color: #14181d; }
+  .card { background: #fff; border: 1px solid #ddd; border-radius: 10px;
+          padding: 14px 16px; margin-bottom: 10px; cursor: pointer; }
+  .card:hover { border-color: #999; }
+  .card .top { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+  .badge { font-size: 12px; font-weight: 700; padding: 3px 9px; border-radius: 20px;
+           text-transform: uppercase; letter-spacing: .5px; white-space: nowrap; }
+  .badge.SLOP { background: #fde8e8; color: #a11; border: 1px solid #e5a3a3; }
+  .badge.NEEDS.WORK, .badge.NEEDS_WORK { background: #fff3cd; color: #6b5300; border: 1px solid #e6c65a; }
+  .badge.MERGE.READY, .badge.MERGE_READY { background: #e2f5e9; color: #146c2e; border: 1px solid #9fd6ae; }
+  .badge.AUTOMATED { background: #e8eef7; color: #33507e; border: 1px solid #b3c4de; }
+  .card h3 { margin: 0; font-size: 16px; }
+  .card h3 a { color: #1a1d21; text-decoration: none; }
+  .card h3 a:hover { text-decoration: underline; }
+  .meta { color: #666; font-size: 13px; margin-top: 4px; }
+  .scorebar { height: 8px; background: #eee; border-radius: 4px; margin-top: 10px;
+              overflow: hidden; }
+  .scorebar > div { height: 100%; }
+  .scorebar .fill-SLOP { background: #d33; }
+  .scorebar .fill-NEEDS_WORK { background: #d9a400; }
+  .scorebar .fill-MERGE_READY { background: #2a9d4e; }
+  .drawer { background: #fbfbfc; border-top: 1px solid #e3e3e3; margin: 12px -16px -14px;
+            padding: 14px 16px; border-radius: 0 0 10px 10px; display: none; }
+  .card.open .drawer { display: block; }
+  .sig { margin: 10px 0; }
+  .sig .head { display: flex; justify-content: space-between; font-size: 14px; }
+  .sig .bar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; margin-top: 4px; }
+  .sig .bar > div { height: 100%; background: #5b7fa6; }
+  .sig ul { margin: 6px 0 0 18px; font-size: 13.5px; color: #333; }
+  .sig ul li { margin: 3px 0; }
+  .note { font-size: 13px; color: #666; margin-top: 10px; }
+  .note b { color: #333; }
+  .panel { background: #fff; border: 1px solid #ddd; border-radius: 10px;
+           padding: 14px 16px; margin: 18px 0; }
+  .panel h2 { margin: 0 0 8px; font-size: 17px; }
+  .panel p, .panel li { font-size: 14px; line-height: 1.5; }
+  .triage { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  .triage input { padding: 8px 10px; font-size: 14px; border: 1px solid #bbb;
+                  border-radius: 6px; }
+  .triage input.repo { width: 220px; }
+  .triage input.num { width: 90px; }
+  #liveResult { margin-top: 12px; }
+  .err { color: #a11; font-size: 14px; }
+  footer { color: #888; font-size: 13px; margin-top: 24px; }
+  code { background: #eee; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Slop<span class="gate">Gate</span> — AI-slop PR triage for maintainers</h1>
+  <p>Runs the tests, checks whether the PR does what it claims, and tells the
+  maintainer what is real — with the evidence attached. No LLM, no black box:
+  every number comes from the PR itself or from public GitHub data.</p>
+</header>
+<main>
+  <div class="banner" id="banner">Loading queue…</div>
+
+  <div class="counts" id="counts"></div>
+
+  <div class="filters" id="filters">
+    <button data-f="ALL" class="active">All</button>
+    <button data-f="SLOP">Slop</button>
+    <button data-f="NEEDS WORK">Needs work</button>
+    <button data-f="MERGE READY">Merge ready</button>
+    <button data-f="AUTOMATED">Automated</button>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="refreshBtn">Refresh: triage the 5 newest OPEN curl PRs live</button>
+    <button id="resetBtn">Back to the bundled real PRs</button>
+  </div>
+
+  <div id="queue"></div>
+
+  <div class="panel">
+    <h2>Triage a live PR</h2>
+    <p>A judge names any public PR; the gate fetches it from GitHub and runs
+    it live. (Uses 4 unauthenticated API calls. Limit: 60/hour without a key.)</p>
+    <div class="triage">
+      <input class="repo" id="liveRepo" value="curl/curl" placeholder="owner/repo">
+      <input class="num" id="liveNumber" placeholder="PR #" inputmode="numeric">
+      <button id="liveBtn">Run the gate</button>
+    </div>
+    <div id="liveResult"></div>
+  </div>
+
+  <div class="panel" id="evalPanel">
+    <h2>Eval — measured, not claimed</h2>
+    <p id="evalText">Loading…</p>
+  </div>
+
+  <div class="panel">
+    <h2>How the score works (weights are public)</h2>
+    <p>Slop score 0–100 = <b>tests 30</b> (real CI results on the head commit)
+    + <b>claim vs diff 25</b> (does the change do what the title says?)
+    + <b>description 15</b> (empty / generic / AI-boilerplate body?)
+    + <b>diff shape 15</b> (zero-change, huge dump, scattered?)
+    + <b>author history 15</b> (new account? — weakest signal, capped by design:
+    a new contributor can write a great PR).</p>
+    <p>Verdicts: <b>0–19 MERGE READY</b> · <b>20–64 NEEDS WORK</b> ·
+    <b>65–100 SLOP</b>. A zero-change PR is SLOP whatever its score (there is
+    nothing to merge), and a PR with failing tests can never be MERGE READY.
+    Bots go in the <b>AUTOMATED</b> lane and are never called slop.</p>
+    <p><b>What the gate does not check:</b> whether a linked issue is real,
+    why a maintainer closed a PR (review-thread reasons are invisible), whether
+    the code is actually correct, or any private history. Those are listed on
+    every verdict as “not checked” instead of being guessed.</p>
+  </div>
+
+  <footer>
+    SlopGate hackathon prototype. Data: real public GitHub PRs, fetched with no
+    key. No data is invented; sample PRs are labelled with their fetch date.
+    Source: <code>slopgate.py</code> (deterministic pipeline) ·
+    <code>eval/eval.md</code> (measured eval).
+  </footer>
+</main>
+
+<script>
+let state = null;
+let filter = "ALL";
+
+const VERDICT_CLASS = v => v.replace(/ /g, "_");
+
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+async function loadState() {
+  const r = await fetch("/api/state");
+  state = await r.json();
+  render();
+}
+
+async function loadEval() {
+  try {
+    const r = await fetch("/api/eval");
+    const e = await r.json();
+    document.getElementById("evalText").innerHTML =
+      "<b>Label agreement: " + esc(e.label_agreement) + " (" + esc(String(e.label_agreement_pct)) + "%)</b> — " +
+      "verdict vs a human reviewer's label on " + esc(String(e.n_scored)) + " scored PRs. " +
+      "<b>Outcome agreement: " + esc(e.outcome_agreement) + " (" + esc(String(e.outcome_agreement_pct)) + "%)</b> — " +
+      "MERGE READY vs actually merged (the gate judges content, not the review thread, so sound PRs closed " +
+      "for other reasons count as misses here). " +
+      "<b>Slop recall: " + esc(e.slop_recall) + "</b> — but that is a sample of one labelled-SLOP PR, " +
+      "so say so out loud. <b>False positives (real work called SLOP): " + esc(String(e.false_positives_merge_ready_called_slop)) + ".</b> " +
+      "Full detail, including the calibration warning, in <code>eval/eval.md</code>.";
+  } catch (err) {
+    document.getElementById("evalText").textContent = "Eval results not available: " + err;
+  }
+}
+
+function render() {
+  const b = document.getElementById("banner");
+  if (state.status === "error") {
+    b.innerHTML = "<b>Live refresh failed:</b> " + esc(state.error) +
+      " Showing the bundled real PRs instead.";
+  } else {
+    b.innerHTML = "<b>Data origin: " + esc(state.origin) + "</b> — " +
+      (state.origin === "live"
+        ? "freshly fetched open PRs from curl/curl."
+        : state.origin === "cached"
+          ? "previously fetched live PRs."
+          : "real public GitHub PRs fetched live on 2026-12-11 (no key). " +
+            "These are not happening now; they are the labelled eval/demo set.") +
+      " Fetched: " + esc(state.fetched_at || "?") + ".";
+  }
+  const c = state.counts || {};
+  document.getElementById("counts").innerHTML =
+    ["SLOP", "NEEDS WORK", "MERGE READY", "AUTOMATED"].map(k =>
+      '<div class="count"><div class="n">' + (c[k] || 0) +
+      '</div><div class="l">' + k.toLowerCase() + "</div></div>").join("") +
+    '<div class="count"><div class="n">' + (state.total || 0) +
+    '</div><div class="l">total PRs</div></div>';
+
+  const q = document.getElementById("queue");
+  const items = (state.queue || []).filter(v => filter === "ALL" || v.verdict === filter);
+  if (!items.length) { q.innerHTML = "<p>No PRs in this filter.</p>"; return; }
+  q.innerHTML = items.map((v, i) => cardHtml(v, i)).join("");
+  q.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", ev => {
+      if (ev.target.tagName === "A") return;
+      card.classList.toggle("open");
+    });
+  });
+}
+
+function cardHtml(v, i) {
+  const s = v.signals || {};
+  const score = v.score == null ? "—" : v.score;
+  const test = s.tests ? s.tests.summary : {};
+  const diff = s.diff ? s.diff.summary : {};
+  const author = v.author || "?";
+  const owner = v.author_is_owner ? " · repo owner" : "";
+  const sigRows = ["tests", "claim", "description", "diff", "author"].map(k => {
+    if (!s[k]) return "";
+    return '<div class="sig"><div class="head"><span><b>' + k + '</b> (weight ' +
+      s[k].weight + ')</span><span>' + s[k].points + ' slop points → +' +
+      s[k].contribution + "</span></div>" +
+      '<div class="bar"><div style="width:' + s[k].points + '%"></div></div>' +
+      "<ul>" + s[k].evidence.map(e => "<li>" + esc(e) + "</li>").join("") + "</ul></div>";
+  }).join("");
+  return '<div class="card" data-i="' + i + '">' +
+    '<div class="top"><span class="badge ' + VERDICT_CLASS(v.verdict) + '">' + v.verdict + "</span>" +
+    "<h3><a href=\"" + esc(v.html_url) + '" target="_blank" rel="noopener">' + esc(v.title) + "</a></h3></div>" +
+    '<div class="meta">' + esc(v.repo) + "#" + esc(String(v.number)) +
+    " · @" + esc(author) + owner +
+    " · +" + (diff.additions != null ? diff.additions : "?") + "/−" + (diff.deletions != null ? diff.deletions : "?") +
+    " · " + (diff.files != null ? diff.files : "?") + " file(s)" +
+    " · CI: " + esc(test.state || "—") +
+    (v.merged === true ? " · merged by maintainer" : v.merged === false ? " · closed unmerged" : "") +
+    "</div>" +
+    (v.score == null ? "" :
+      '<div class="scorebar"><div class="fill-' + VERDICT_CLASS(v.verdict) +
+      '" style="width:' + Math.min(100, v.score) + '%"></div></div>' +
+      '<div class="meta">Slop score: <b>' + score + "</b> / 100 — " + esc(v.reason || "") + "</div>") +
+    '<div class="drawer">' + sigRows +
+    '<div class="note"><b>Not checked (not guessed):</b><ul>' +
+    (v.not_checked || []).map(n => "<li>" + esc(n) + "</li>").join("") +
+    "</ul></div></div></div>";
+}
+
+document.getElementById("filters").addEventListener("click", ev => {
+  const btn = ev.target.closest("button");
+  if (!btn) return;
+  filter = btn.dataset.f;
+  document.querySelectorAll("#filters button").forEach(b =>
+    b.classList.toggle("active", b === btn));
+  render();
+});
+
+document.getElementById("refreshBtn").addEventListener("click", async () => {
+  const btn = document.getElementById("refreshBtn");
+  btn.disabled = true;
+  btn.textContent = "Fetching live PRs…";
+  try {
+    const r = await fetch("/api/refresh", { method: "POST" });
+    const res = await r.json();
+    if (res.refresh_error) {
+      alert("Live refresh failed: " + res.refresh_error +
+        "\nShowing the bundled real PRs instead.");
+    }
+    await loadState();
+  } catch (e) { alert("Refresh failed: " + e); }
+  btn.disabled = false;
+  btn.textContent = "Refresh: triage the 5 newest OPEN curl PRs live";
+});
+
+document.getElementById("resetBtn").addEventListener("click", async () => {
+  await fetch("/api/sample");
+  location.reload();
+});
+
+document.getElementById("liveBtn").addEventListener("click", async () => {
+  const repo = document.getElementById("liveRepo").value.trim();
+  const number = document.getElementById("liveNumber").value.trim();
+  const out = document.getElementById("liveResult");
+  if (!number) { out.innerHTML = '<p class="err">Enter a PR number.</p>'; return; }
+  out.innerHTML = "<p>Fetching " + esc(repo) + "#" + esc(number) + " from GitHub…</p>";
+  try {
+    const r = await fetch("/api/triage?repo=" + encodeURIComponent(repo) +
+      "&number=" + encodeURIComponent(number));
+    const v = await r.json();
+    if (v.error) { out.innerHTML = '<p class="err">' + esc(v.error) + "</p>"; return; }
+    out.innerHTML = cardHtml(v, 9999);
+    out.querySelector(".card").classList.add("open");
+    out.querySelector(".card").addEventListener("click", ev => {
+      if (ev.target.tagName === "A") return;
+      out.querySelector(".card").classList.toggle("open");
+    });
+  } catch (e) {
+    out.innerHTML = '<p class="err">Fetch failed: ' + esc(String(e)) + "</p>";
+  }
+});
+
+loadState();
+loadEval();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+{
+  "_note": "Hand labels by a human reviewer. HONESTY: these labels were written AFTER the reviewer had seen both the PRs and SlopGate's scores on them, and the thresholds were calibrated on this same set. So 100% label agreement is calibration, not independent validation. It proves the gate is internally consistent and its reasons match a reviewer's reasons; it does NOT prove it generalises. The next step is an independent labeller who has not seen the scores. The maintainer outcome (merged vs closed) informs the label but does not dictate it: a sound PR can be closed for reasons outside the diff (superseded, timing, scope), and a merged PR can still need work. Outcome agreement is reported separately in eval.md as the weaker, independent number.",
+  "_verdicts": [
+    "MERGE READY",
+    "NEEDS WORK",
+    "SLOP",
+    "AUTOMATED"
+  ],
+  "labels": [
+    {
+      "label": "MERGE READY",
+      "number": 24416,
+      "reason": "Green CI, detailed body with test references, real example fix. Closed unmerged for unknown reasons; the content is sound.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24413,
+      "reason": "New author (account 8 months old) but adds real unit tests, green CI, detailed body.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24412,
+      "reason": "Maintainer's own PR, green CI, tests included, reported by an OSS scanner.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24387,
+      "reason": "Veteran author, green CI, focused 1-file TLS fix.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24410,
+      "reason": "Trivial docs addition (BINDINGS entry), green CI.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24406,
+      "reason": "Veteran author, green CI, body quotes the exact compiler errors fixed.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "AUTOMATED",
+      "number": 24398,
+      "reason": "Renovate bot dependency update. Triaged in the AUTOMATED lane, excluded from accuracy.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 24388,
+      "reason": "Empty body, but a trivial gitignore change by the maintainer himself. A one-line description would be nice, not a blocker.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23725,
+      "reason": "Merged, 98/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23686,
+      "reason": "Merged, 98/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23631,
+      "reason": "Merged, 22/22 checks green, 2-line CI fix.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23604,
+      "reason": "Merged, 100/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23007,
+      "reason": "Merged, 100/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23021,
+      "reason": "Merged, 100/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23017,
+      "reason": "Merged, 100/100 checks green, tests included.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 23019,
+      "reason": "Merged, 99/100 checks green, focused 1-file change.",
+      "repo": "curl/curl"
+    },
+    {
+      "label": "NEEDS WORK",
+      "number": 22,
+      "reason": "Claude-generated (+1446 lines, 28 files), zero CI runs. Real feature, needs test evidence before merge.",
+      "repo": "lukaberadze1/Open-Detector"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 1485,
+      "reason": "2-line docs fix, green CI. Quotes 'As an AI' only because the doc is ABOUT refusal phrases: the false-positive trap. A keyword detector flags it; the gate must not.",
+      "repo": "future-agi/docs"
+    },
+    {
+      "label": "NEEDS WORK",
+      "number": 8,
+      "reason": "Owner PR, Claude-generated, +1255 lines in 1 commit, zero CI runs. Needs CI before anyone else reviews it.",
+      "repo": "sean-burner/readest"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 82,
+      "reason": "Claude-generated but green CI, detailed body, merged by the owner. Agent-written is not the same as slop.",
+      "repo": "Fedemedinilla/applied-ai-toolkit"
+    },
+    {
+      "label": "NEEDS WORK",
+      "number": 437,
+      "reason": "Merged by the owner, but +1422 lines, 45 files, zero CI runs. Received externally, this would need test evidence first.",
+      "repo": "natsaros7/specter"
+    },
+    {
+      "label": "SLOP",
+      "number": 389,
+      "reason": "Zero-change PR: a Bolt agent reporting 'no improvements found', with an AI-boilerplate body. There is nothing to merge.",
+      "repo": "rab781/Portofolio-web"
+    },
+    {
+      "label": "NEEDS WORK",
+      "number": 3361,
+      "reason": "Disclosed Jules-generated, +1137 lines, zero CI runs. Substantial work, needs CI before merge.",
+      "repo": "apache/solr"
+    },
+    {
+      "label": "NEEDS WORK",
+      "number": 7,
+      "reason": "Merged, but +705 lines, zero CI, boilerplate body, and a title ('week1 consolidated') that is an internal label, not a description of the change.",
+      "repo": "tecsxpert/ai-risk-register"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 76,
+      "reason": "Merged, tests included, checks green, detailed template body.",
+      "repo": "mutugading/goapps-frontend"
+    },
+    {
+      "label": "MERGE READY",
+      "number": 736,
+      "reason": "Merged, 8/8 checks green, tests included, detailed explanation of a real numerical problem.",
+      "repo": "boutproject/hermes-3"
+    }
+  ]
+}

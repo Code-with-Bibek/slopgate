@@ -1,0 +1,4308 @@
+{
+  "fetched_at_utc": "2026-12-11T07:32:33Z",
+  "source": "GitHub REST API v3, unauthenticated, no key",
+  "repo": "curl/curl",
+  "prs": [
+    {
+      "repo": "curl/curl",
+      "number": 24416,
+      "title": "getinmemory: limit the response body to 1 MiB",
+      "body": "Since getinmemory keeps the whole response, check how much room is left\nbefore calling realloc. If the next chunk would take the body over\n1 MiB, write_cb returns zero to stop the transfer.\n\nBoth versions read a local file of exactly 1 MiB. With one extra byte,\nthe original still read the whole file and the patched example exited\nwith code 23. The change passed checksrc and curl tests 1016 to 1018.\n",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-11T07:17:36Z",
+      "created_at": "2026-12-11T06:39:18Z",
+      "updated_at": "2026-12-11T07:17:38Z",
+      "html_url": "https://github.com/curl/curl/pull/24416",
+      "head_sha": "a8c53f26eb190ffcd5c2118bb96f1fc3c100d292",
+      "base_ref": "master",
+      "additions": 10,
+      "deletions": 2,
+      "changed_files": 1,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "michael5757",
+        "created_at": "2023-11-12T18:19:00Z",
+        "public_repos": 2,
+        "followers": 0,
+        "type": "User"
+      },
+      "labels": [
+        "documentation"
+      ],
+      "files": [
+        {
+          "filename": "docs/examples/getinmemory.c",
+          "status": "modified",
+          "additions": 10,
+          "deletions": 2,
+          "patch": "@@ -23,7 +23,7 @@\n  ***************************************************************************/\n /* <DESC>\n  * Shows how the write callback function can be used to download data into a\n- * chunk of memory instead of storing it in a file.\n+ * chunk of memory.\n  * </DESC>\n  */\n #include <stdio.h>\n@@ -32,6 +32,8 @@\n \n #include <curl/curl.h>\n \n+#define MAX_RESPONSE_SIZE (1024U * 1024U)\n+\n struct MemoryStruct {\n   char *memory;\n   size_t size;\n@@ -42,7 +44,13 @@ static size_t write_cb(char *contents, size_t size, size_t nmemb, void *userp)\n   size_t realsize = size * nmemb;\n   struct MemoryStruct *mem = (struct MemoryStruct *)userp;\n \n-  char *ptr = realloc(mem->memory, mem->size + realsize + 1);\n+  char *ptr;\n+\n+  /* Stop before growing the buffer past the example's limit. */\n+  if(realsize > MAX_RESPONSE_SIZE - mem->size)\n+    return 0;\n+\n+  ptr = realloc(mem->memory, mem->size + realsize + 1);\n   if(!ptr) {\n     /* out of memory! */\n     printf(\"not enough memory (realloc returned NULL)\\n\");"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd armeabi-v7a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !unity !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.3, AM clang openssl !examples arm64",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "openbsd 8.0, CM clang libressl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.5, CM clang openssl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 11.1, CM gcc openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 10.2, AM gcc openssl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !examples riscv64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, AM clang openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "midnightbsd 4.0.4, CM clang gnutls x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, AM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, AM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, CM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 7.9, AM clang libressl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, CM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration windows-2022",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches ubuntu-26.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches ubuntu-26.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang LibreSSL !ldap +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "spellcheck, linters, REUSE",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 aws-lc +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "misc checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration macos-latest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "complexity and function sizes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang GnuTLS !ldap krb5 +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "pytype",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "reproducible releases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL 10.15 C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "xmllint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration ubuntu-26.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang Rustls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang HTTP/3 clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@18 mbedTLS !ldap brotli zstd MultiSSL AppleIDN",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify tarball downloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang OpenSSL libssh c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang LibreSSL openldap AppleGSS c-ares +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "iOS, CM-Xcode libressl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL gsasl AppleIDN SecTrust +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang !ssl libssh2 AppleIDN",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang OpenSSL SecTrust krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@18 OpenSSL libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang wolfSSL !ldap brotli zstd",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gcc-13 !ssl !debug brotli zstd",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24413,
+      "title": "unit1731: add unit tests for Curl_urldecode",
+      "body": "<!--\n        IMPORTANT:\n        If you cannot understand or explain your work without using\n        Artificial Intelligence (AI) then do not file here. Do not paste\n        massive AI generated explanations. We accept the use of AI as long as\n        it is digestible. Please explain your issues or improvements briefly\n        and clearly in your own human voice.\n-->\nAdding unit1731 covering Curl_urldecode.  code coverage and boundary testing.",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-11T06:59:33Z",
+      "created_at": "2026-12-10T23:22:06Z",
+      "updated_at": "2026-12-11T06:59:34Z",
+      "html_url": "https://github.com/curl/curl/pull/24413",
+      "head_sha": "d75b3aefce5a85adc16ec09e16d6df43388c691a",
+      "base_ref": "master",
+      "additions": 357,
+      "deletions": 0,
+      "changed_files": 5,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "ElGitMan74",
+        "created_at": "2025-05-10T15:22:43Z",
+        "public_repos": 5,
+        "followers": 0,
+        "type": "User"
+      },
+      "labels": [
+        "tests"
+      ],
+      "files": [
+        {
+          "filename": "lib/escape.c",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -218,6 +218,8 @@ char *curl_easy_escape(CURL *curl, const char *string, int length)\n  *\n  * The values for the enum starts at 2, to make the assert detect legacy\n  * invokes that used TRUE/FALSE (0 and 1).\n+ *\n+ * @unittest 1731\n  */\n \n CURLcode Curl_urldecode(const char *string, size_t length,"
+        },
+        {
+          "filename": "tests/data/Makefile.am",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -1707,6 +1707,7 @@ TESTCASES = \\\n   test1724 \\\n   test1725 \\\n   test1726 \\\n+  test1731 \\\n   test1737 \\\n   test1740 \\\n   test1741 \\"
+        },
+        {
+          "filename": "tests/data/test1731",
+          "status": "added",
+          "additions": 17,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,17 @@\n+<?xml version=\"1.0\" encoding=\"US-ASCII\"?>\n+<testcase>\n+<info>\n+<keywords>\n+unittest\n+</keywords>\n+</info>\n+\n+<client>\n+<features>\n+unittest\n+</features>\n+<name>\n+Curl_urldecode unit tests\n+</name>\n+</client>\n+</testcase>"
+        },
+        {
+          "filename": "tests/unit/Makefile.inc",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 0,
+          "patch": "@@ -77,6 +77,7 @@ TESTS_C = \\\n   unit1693.c \\\n   unit1694.c \\\n   unit1699.c \\\n+  unit1731.c \\\n   unit1961.c \\\n   unit1979.c \\\n   unit1980.c \\"
+        },
+        {
+          "filename": "tests/unit/unit1731.c",
+          "status": "added",
+          "additions": 336,
+          "deletions": 0,
+          "patch": "@@ -0,0 +1,336 @@\n+/***************************************************************************\n+ *                                  _   _ ____  _\n+ *  Project                     ___| | | |  _ \\| |\n+ *                             / __| | | | |_) | |\n+ *                            | (__| |_| |  _ <| |___\n+ *                             \\___|\\___/|_| \\_\\_____|\n+ *\n+ * Copyright (C) Daniel Stenberg, <daniel@haxx.se>, et al.\n+ *\n+ * This software is licensed as described in the file COPYING, which\n+ * you should have received as part of this distribution. The terms\n+ * are also available at https://curl.se/docs/copyright.html.\n+ *\n+ * You may opt to use, copy, modify, merge, publish, distribute and/or sell\n+ * copies of the Software, and permit persons to whom the Software is\n+ * furnished to do so, under the terms of the COPYING file.\n+ *\n+ * This software is distributed on an \"AS IS\" basis, WITHOUT WARRANTY OF ANY\n+ * KIND, either express or implied.\n+ *\n+ * SPDX-License-Identifier: curl\n+ *\n+ ***************************************************************************/\n+#include \"unitcheck.h\"\n+#include \"escape.h\"\n+\n+/* Produce a hex copy of the input for later printing.\n+ *\n+ * len is always the real length; len == 0 yields an empty string.\n+ * Output that does not fit ends with \"...\" */\n+static void hexstr(char *buf, size_t buflen, const char *in, size_t len)\n+{\n+  size_t i;\n+  size_t pos = 0;\n+\n+  buf[0] = 0;\n+  for(i = 0; i < len && (pos + 7) < buflen; i++) {\n+    pos += curl_msnprintf(buf + pos, buflen - pos, \"%s%02x\",\n+                          i ? \" \" : \"\", (unsigned int)(unsigned char)in[i]);\n+  }\n+  /* handle long strings */\n+  if(i < len)\n+    curl_msnprintf(buf + pos, buflen - pos, \"...\");\n+}\n+\n+static CURLcode test_unit1731(const char *arg)\n+{\n+  UNITTEST_BEGIN_SIMPLE\n+\n+  struct testcase {\n+    const char *in;         /* the string to decode */\n+    size_t inlen;           /* its length, 0 means use strlen() */\n+    const char *out;        /* expected output bytes, compared using outlen */\n+    size_t outlen;          /* expected output length */\n+    enum urlreject reject;  /* which input bytes to reject */\n+    CURLcode result;        /* expected return code of test */\n+  };\n+\n+#define INIT_OUTLEN ((size_t)-1) /* Magic outlen for testing */\n+\n+  static const struct testcase tests[] = {\n+\n+    /*                                      */\n+    /* Basic code coverage, no escape codes */\n+    /*                                      */\n+\n+    /* REJECT_NADA, no length set */\n+    { \"abc\", 0, \"abc\", 3, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, length set */\n+    { \"lmn\", 3, \"lmn\", 3, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, empty string */\n+    { \"\", 0, \"\", 0, REJECT_NADA, CURLE_OK },\n+    /* REJECT_CTRL, but no control chars to reject */\n+    { \"def\", 0, \"def\", 3, REJECT_CTRL, CURLE_OK },\n+    /* REJECT_CTRL, give it a control char to reject */\n+    { \"gh\\tjk\", 0, NULL, INIT_OUTLEN, REJECT_CTRL, CURLE_URL_MALFORMAT },\n+    /* REJECT_ZERO, but no zeros to reject */\n+    { \"ghi\", 0, \"ghi\", 3, REJECT_ZERO, CURLE_OK },\n+    /* REJECT_ZERO, give it a zero to reject */\n+    { \"j\\0k\", 3, NULL, INIT_OUTLEN, REJECT_ZERO, CURLE_URL_MALFORMAT },\n+    /* REJECT_NADA, long string */\n+    { \"abcdefghijklmnopqrstuvwxyz\", 0, \"abcdefghijklmnopqrstuvwxyz\", 26,\n+      REJECT_NADA, CURLE_OK },\n+\n+    /*                                        */\n+    /* Basic code coverage, with escape codes */\n+    /*                                        */\n+\n+    /* REJECT_NADA, single and double '%' */\n+    { \"%\", 0, \"%\", 1, REJECT_NADA, CURLE_OK },\n+    { \"%%\", 0, \"%%\", 2, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, triple % */\n+    { \"%%%\", 0, \"%%%\", 3, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, normal escape */\n+    { \"%20\", 0, \" \", 1, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, trailing escape */\n+    { \"a%20\", 0, \"a \", 2, REJECT_NADA, CURLE_OK },\n+    /* REJECT_NADA, NUL passed through */\n+    { \"a\\0b\", 3, \"a\\0b\", 3, REJECT_NADA, CU"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, AM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-11-arm)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-2022)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-13 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl intel C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !ipv6 !--libcurl !--digest-auth",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl clang krb5 LTO",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !proxy !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@20 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl arm C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@20 xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 2 +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 macos-15",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24412,
+      "title": "cookie: remove multiple trailing slashes from the 'path'",
+      "body": "Verified in test 3308\n\nReported by Anthropic's OSS Scanner ANT-2026-EEBD5PBA\n\nFixes #24399\n\n<!--\n        IMPORTANT:\n        If you cannot understand or explain your work without using\n        Artificial Intelligence (AI) then do not file here. Do not paste\n        massive AI generated explanations. We accept the use of AI as long as\n        it is digestible. Please explain your issues or improvements briefly\n        and clearly in your own human voice.\n-->\n",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T23:22:05Z",
+      "created_at": "2026-12-10T22:57:38Z",
+      "updated_at": "2026-12-10T23:22:14Z",
+      "html_url": "https://github.com/curl/curl/pull/24412",
+      "head_sha": "4315accb446b087a470c7af8c1a961ad47ef734c",
+      "base_ref": "master",
+      "additions": 19,
+      "deletions": 2,
+      "changed_files": 2,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "bagder",
+        "created_at": "2010-01-05T21:58:22Z",
+        "public_repos": 53,
+        "followers": 8134,
+        "type": "User"
+      },
+      "labels": [
+        "tests",
+        "cookies"
+      ],
+      "files": [
+        {
+          "filename": "lib/cookie.c",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 2,
+          "patch": "@@ -231,8 +231,8 @@ static void sanitize_cookie_path(struct Curl_str *dest,\n     /* Let cookie-path be the default-path. */\n     curlx_str_assign(dest, \"/\", 1);\n   else {\n-    /* remove trailing slash when path is non-empty */\n-    if(len > 1 && cookie_path[len - 1] == '/')\n+    /* remove all trailing slashes when path is non-empty */\n+    while(len > 1 && cookie_path[len - 1] == '/')\n       len--;\n \n     curlx_str_assign(dest, cookie_path, len);"
+        },
+        {
+          "filename": "tests/unit/unit3308.c",
+          "status": "modified",
+          "additions": 17,
+          "deletions": 0,
+          "patch": "@@ -618,12 +618,25 @@ static CURLcode test_unit3308(const char *arg)\n       TRUE, \"a\", \"b\", \"example.com\", \"/foo/bar\", 0 },\n     { \"path trailing slash stripped\", \"a=b; PATH=/foo/bar/\", \"example.com\",\n       \"/\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/foo/bar\", 0 },\n+    { \"path multiple trailing slashes stripped\", \"a=b; Path=/foo/bar///\",\n+      \"example.com\", \"/\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/foo/bar\",\n+      0 },\n+    { \"path internal slashes kept trailing stripped\",\n+      \"a=b; Path=/foo//bar//\", \"example.com\", \"/\", FALSE,\n+      TRUE, \"a\", \"b\", \"example.com\", \"/foo//bar\", 0 },\n     { \"path root kept\", \"a=b; Path=/\", \"example.com\", \"/x/y\", FALSE,\n       TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n+    { \"path multiple slashes collapsed to root\", \"a=b; Path=///\",\n+      \"example.com\", \"/x/y\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n     { \"quoted path stripped\", \"a=b; Path=\\\"/foo/bar/\\\"\", \"example.com\", \"/\",\n       FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/foo/bar\", 0 },\n+    { \"quoted path multiple trailing slashes stripped\",\n+      \"a=b; Path=\\\"/foo/bar///\\\"\", \"example.com\", \"/\", FALSE,\n+      TRUE, \"a\", \"b\", \"example.com\", \"/foo/bar\", 0 },\n     { \"quoted root path\", \"a=b; Path=\\\"/\\\"\", \"example.com\", \"/x/y\", FALSE,\n       TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n+    { \"quoted multiple slashes collapsed to root\", \"a=b; Path=\\\"////\\\"\",\n+      \"example.com\", \"/x/y\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n     { \"relative path ignored uses default\", \"a=b; Path=foo/bar\",\n       \"example.com\", \"/x/y\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/x\", 0 },\n     { \"quoted relative path ignored\", \"a=b; Path=\\\"foo/bar\\\"\",\n@@ -642,6 +655,10 @@ static CURLcode test_unit3308(const char *arg)\n       TRUE, \"a\", \"b\", \"example.com\", \"/second\", 0 },\n     { \"default path single segment\", \"a=b\", \"example.com\", \"/page.html\",\n       FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n+    { \"default path multiple trailing slashes\", \"a=b\", \"example.com\",\n+      \"/dir///page.html\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/dir\", 0 },\n+    { \"default path multiple leading slashes\", \"a=b\", \"example.com\",\n+      \"///page.html\", FALSE, TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n     { \"default path empty string\", \"a=b\", \"example.com\", \"\", FALSE,\n       TRUE, \"a\", \"b\", \"example.com\", \"/\", 0 },\n     { \"default path NULL\", \"a=b\", \"example.com\", NULL, FALSE,"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "copilot-pull-request-reviewer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "C (Windows)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "C (Linux)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.5, CM clang openssl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl clang krb5 LTO",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !examples riscv64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 8.0, CM clang libressl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.3, AM clang openssl !examples arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !unity !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, AM clang openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "midnightbsd 4.0.4, CM clang gnutls x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 11.1, CM gcc openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, AM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !ipv6 !--libcurl !--digest-auth",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "GHA and Python",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches ubuntu-26.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 10.2, AM gcc openssl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 7.9, AM clang libressl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, CM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, AM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd armeabi-v7a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-2022)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-11-arm)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify tarball downloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration macos-latest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, CM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, AM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl Fil-C",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !proxy !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares debug",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24387,
+      "title": "openssl+sectrust: handling of tlsv1.2 sessions",
+      "body": "Fix handling of TLSv1.2 sessions that may have arrived before Apple SecTrust verified the connection.\n\nfix-by: @stam66\nrefs #24345\n\n",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T23:05:46Z",
+      "created_at": "2026-12-10T10:30:37Z",
+      "updated_at": "2026-12-10T23:05:46Z",
+      "html_url": "https://github.com/curl/curl/pull/24387",
+      "head_sha": "ee8108f1375dc78d7617f23668b5973d20027dd8",
+      "base_ref": "master",
+      "additions": 19,
+      "deletions": 0,
+      "changed_files": 1,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "icing",
+        "created_at": "2008-06-26T09:43:45Z",
+        "public_repos": 29,
+        "followers": 208,
+        "type": "User"
+      },
+      "labels": [
+        "TLS"
+      ],
+      "files": [
+        {
+          "filename": "lib/vtls/openssl.c",
+          "status": "modified",
+          "additions": 19,
+          "deletions": 0,
+          "patch": "@@ -4860,6 +4860,25 @@ CURLcode Curl_ossl_check_peer_cert(struct Curl_cfilter *cf,\n       infof(data, \"SSL certificate verified via Apple SecTrust.\");\n       ssl_config->certverifyresult = X509_V_OK;\n       verified = TRUE;\n+      /* If we have a TLSv1.2 or earlier session, it was delivered by\n+       * OpenSSL before the SecTrust verification and carries the wrong\n+       * verify properties.\n+       * Add it again, replacing it with the correct values. */\n+      if(!octx->reused_session && (SSL_version(octx->ssl) < TLS1_3_VERSION)) {\n+        SSL_SESSION *session = SSL_get1_session(octx->ssl);\n+        if(session) {\n+          struct ssl_connect_data *connssl = cf->ctx;\n+          struct Curl_ssl_session *our_session = NULL;\n+          Curl_ossl_add_session(cf, data, octx, peer->scache_key,\n+                                session, connssl->negotiated.alpn,\n+                                NULL, 0, &our_session);\n+          if(our_session) { /* remember current TLS session */\n+            Curl_ssl_session_destroy(connssl->session);\n+            connssl->session = our_session;\n+          }\n+          SSL_SESSION_free(session);\n+        }\n+      }\n     }\n   }\n #endif"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "AmigaOS, CM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "midnightbsd 4.0.4, CM clang gnutls x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.5, CM clang openssl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, AM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !examples riscv64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, AM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 10.2, AM gcc openssl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !unity !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 11.1, CM gcc openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd armeabi-v7a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 8.0, CM clang libressl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 7.9, AM clang libressl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, CM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, AM clang openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.3, AM clang openssl !examples arm64",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-2022)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, AM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-11-arm)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration ubuntu-26.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree & maketgz",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "reproducible releases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration macos-latest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify tarball downloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration windows-2022",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl arm C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-pkg MultiSSL !pc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24410,
+      "title": "BINDINGS: add Gabriel for Swift",
+      "body": "Gabriel is a Swift and C network library for iOS and macOS on top of libcurl\nIt uses the multi interface, HTTP/2, HTTP/3 (ngtcp2 + nghttp3) and WebSockets\n\nThanks for curl!",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T23:03:54Z",
+      "created_at": "2026-12-10T22:35:35Z",
+      "updated_at": "2026-12-10T23:03:57Z",
+      "html_url": "https://github.com/curl/curl/pull/24410",
+      "head_sha": "cfb499268bdbea56d944c2d06c563b375e2c7a13",
+      "base_ref": "master",
+      "additions": 2,
+      "deletions": 0,
+      "changed_files": 1,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "sjapi",
+        "created_at": "2020-12-15T13:40:27Z",
+        "public_repos": 17,
+        "followers": 16,
+        "type": "User"
+      },
+      "labels": [
+        "documentation"
+      ],
+      "files": [
+        {
+          "filename": "docs/BINDINGS.md",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -133,6 +133,8 @@ Ruby: [curb](https://github.com/taf2/curb) written by Ross Bamford,\n \n [SPL](https://web.archive.org/web/20210203022158/www.clifford.at/spl/spldoc/curl.html) Written by Clifford Wolf\n \n+[Swift](https://github.com/sjapi/Gabriel) Gabriel by Arsenio Zolotarini\n+\n [Tcl](https://web.archive.org/web/20160826011806/mirror.yellow5.com/tclcurl/) Tclcurl by Andr\u00e9s Garc\u00eda\n \n [Vibe](https://github.com/ttytm/vibe) HTTP requests through libcurl in V"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "reproducible releases",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree & maketgz",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Verify tarball downloads",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration ubuntu-26.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration macos-latest",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM integration windows-2022",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !proxy !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-all",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 2 +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM rustls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-pkg MultiSSL !pc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl Fil-C",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl intel C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !ipv6 !--libcurl !--digest-auth",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM mbedtls clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl clang krb5 LTO",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl arm C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "pytype",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "xmllint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "misc checks",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "spellcheck, linters, REUSE",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "complexity and function sizes",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "synopsis, man-examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "pyspelling",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "checksrc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "proselint",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linkcheck",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Labeler",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24406,
+      "title": "http: fix unused arg/variable compiler warnings with auth methods disabled",
+      "body": "Fixing:\n```\nlib/http.c:326:8: error: unused variable 'have_user_pass' [-Werror,-Wunused-variable]\n  326 |   bool have_user_pass = Curl_creds_has_user_or_pass(creds);\n      |        ^~~~~~~~~~~~~~\n```\n\nand:\n```\nlib/http.c:324:44: error: unused parameter 'creds' [-Werror,-Wunused-parameter]\n  324 |                         struct Curl_creds *creds)\n      |                                            ^\n```\n\nFollow-up to d2886c5ac47bf5e08f74ee2c027ab16b23a64587 #22060\n\n",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T22:45:09Z",
+      "created_at": "2026-12-10T21:39:00Z",
+      "updated_at": "2026-12-10T22:45:15Z",
+      "html_url": "https://github.com/curl/curl/pull/24406",
+      "head_sha": "3fde4567d2c7574df53374ee2308b6b6f3548f77",
+      "base_ref": "master",
+      "additions": 6,
+      "deletions": 3,
+      "changed_files": 1,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "vszakats",
+        "created_at": "2012-02-17T15:02:58Z",
+        "public_repos": 37,
+        "followers": 242,
+        "type": "User"
+      },
+      "labels": [
+        "build",
+        "HTTP"
+      ],
+      "files": [
+        {
+          "filename": "lib/http.c",
+          "status": "modified",
+          "additions": 6,
+          "deletions": 3,
+          "patch": "@@ -323,11 +323,14 @@ static CURLcode http_output_bearer(struct Curl_easy *data)\n static bool pickoneauth(struct auth *pick, unsigned long mask,\n                         struct Curl_creds *creds)\n {\n-  bool have_user_pass = Curl_creds_has_user_or_pass(creds);\n-  bool picked;\n+  bool picked = TRUE;\n   /* only deal with authentication we want */\n   unsigned long avail = pick->avail & pick->want & mask;\n-  picked = TRUE;\n+#if !defined(CURL_DISABLE_DIGEST_AUTH) || !defined(CURL_DISABLE_BASIC_AUTH)\n+  bool have_user_pass = Curl_creds_has_user_or_pass(creds);\n+#elif defined(CURL_DISABLE_BEARER_AUTH)\n+  (void)creds;\n+#endif\n \n   /* The order of these checks is highly relevant, as this will be the order\n      of preference in case of the existence of multiple accepted types. */"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CM clang !ssl HTTP-only c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@20 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 macos-15",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang !ssl libssh2 AppleIDN",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "iOS, CM-Xcode libressl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-13 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gcc-13 !ssl !debug brotli zstd",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL 10.15 C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@18 OpenSSL libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "iOS, AM libressl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 3",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang Rustls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 aws-lc +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang GnuTLS !ldap krb5 +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang HTTP/3 clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang LibreSSL openldap AppleGSS c-ares +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang LibreSSL !ldap +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@20 xcode-27",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang OpenSSL gsasl AppleIDN SecTrust +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang MultiSSL AppleIDN clang-tidy +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang OpenSSL SecTrust krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang wolfSSL !ldap brotli zstd",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM clang OpenSSL libssh c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM llvm@18 mbedTLS !ldap brotli zstd MultiSSL AppleIDN",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-15 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gcc-14 macos-26",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-2022)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "linux-mingw, AM gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Build caches (windows-11-arm)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, CM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.3, AM clang openssl !examples arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, AM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "midnightbsd 4.0.4, CM clang gnutls x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !examples riscv64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, CM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd armeabi-v7a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AmigaOS, AM gcc AmiSSL m68k",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 35, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, CM clang openssl !unity !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, AM clang openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "MS-DOS, AM djgpp !ssl i586",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 7.9, AM clang libressl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 8.0, CM clang libressl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 11.1, CM gcc openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "netbsd 10.2, AM gcc openssl !examples x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Android 21, CM !ssl !zstd arm64-v8a",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.5, CM clang openssl arm64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24398,
+      "title": "chore(deps): update dependency ruff to v0.17.7",
+      "body": "This PR contains the following updates:\n\n| Package | Change | [Age](https://docs.renovatebot.com/merge-confidence/) | [Confidence](https://docs.renovatebot.com/merge-confidence/) |\n|---|---|---|---|\n| [ruff](https://docs.astral.sh/ruff) ([source](https://redirect.github.com/astral-sh/ruff), [changelog](https://redirect.github.com/astral-sh/ruff/blob/main/CHANGELOG.md)) | `==0.17.6` \u2192 `==0.17.7` | ![age](https://developer.mend.io/api/mc/badges/age/pypi/ruff/0.17.7?slim=true) | ![confidence](https://developer.mend.io/api/mc/badges/confidence/pypi/ruff/0.17.6/0.17.7?slim=true) |\n\n---\n\n### Release Notes\n\n<details>\n<summary>astral-sh/ruff (ruff)</summary>\n\n### [`v0.17.7`](https://redirect.github.com/astral-sh/ruff/blob/HEAD/CHANGELOG.md#0177)\n\n[Compare Source](https://redirect.github.com/astral-sh/ruff/compare/0.17.6...0.17.7)\n\nReleased on 2026-12-10.\n\n##### Preview features\n\n- Support PEP 723 inline script configuration ([#&#8203;29768](https://redirect.github.com/astral-sh/ruff/pull/29768), [#&#8203;30607](https://redirect.github.com/astral-sh/ruff/pull/30607), [#&#8203;30835](https://redirect.github.com/astral-sh/ruff/pull/30835), [#&#8203;30836](https://redirect.github.com/astral-sh/ruff/pull/30836), [#&#8203;30584](https://redirect.github.com/astral-sh/ruff/pull/30584), [#&#8203;30615](https://redirect.github.com/astral-sh/ruff/pull/30615), [#&#8203;30609](https://redirect.github.com/astral-sh/ruff/pull/30609))\n- \\[`pedantic`] Implement `empty-percent-format-cell` ([#&#8203;31156](https://redirect.github.com/astral-sh/ruff/pull/31156))\n- \\[`pycodestyle`] Use the `indent-width` setting in `E111` and `E114` ([#&#8203;28305](https://redirect.github.com/astral-sh/ruff/pull/28305))\n\n##### Bug fixes\n\n- Escape diagnostic messages and paths in GitHub Actions and Azure Pipelines output ([#&#8203;30831](https://redirect.github.com/astral-sh/ruff/pull/30831))\n- Fix unpacking operands in Python 3.15 dict comprehensions and generators ([#&#8203;30881](https://redirect.github.com/astral-sh/ruff/pull/30881))\n- \\[`flake8-pie`] Preserve parentheses when simplifying nested dictionary unpacking (`PIE804`) ([#&#8203;30629](https://redirect.github.com/astral-sh/ruff/pull/30629))\n- Reject invalid unpacking when only the left operand is parenthesized ([#&#8203;30889](https://redirect.github.com/astral-sh/ruff/pull/30889))\n- Report missing parentheses around `yield` and generator expressions ([#&#8203;31192](https://redirect.github.com/astral-sh/ruff/pull/31192))\n- Rescan after a file event queue overflow in `ruff check --watch` ([#&#8203;31373](https://redirect.github.com/astral-sh/ruff/pull/31373))\n- Retain global preview mode in Ruff settings and the server ([#&#8203;30576](https://redirect.github.com/astral-sh/ruff/pull/30576))\n- \\[`ruff`] Skip unused suppression checks when a file fails to parse (`RUF100`) ([#&#8203;31422](https://redirect.github.com/astral-sh/ruff/pull/31422))\n- Sort parser diagnostics before merging them with lexer errors ([#&#8203;31636](https://redirect.github.com/astral-sh/ruff/pull/31636))\n- \\[`fastapi`] Don't depend on other fixes being applied (`FAST002`) ([#&#8203;29678](https://redirect.github.com/astral-sh/ruff/pull/29678))\n- \\[`flake8-bugbear`] Detect jumps in nested branches (`B012`) ([#&#8203;30421](https://redirect.github.com/astral-sh/ruff/pull/30421))\n- \\[`flake8-bugbear`] Preserve non-name exception expressions in fix (`B014`) ([#&#8203;31587](https://redirect.github.com/astral-sh/ruff/pull/31587))\n- \\[`isort`] Ignore trailing comma when splitting aliased imports (`I001`) ([#&#8203;29693](https://redirect.github.com/astral-sh/ruff/pull/29693))\n- \\[`pep8-naming`] Allow trailing underscores in class names (`N801`) ([#&#8203;31130](https://redirect.github.com/astral-sh/ruff/pull/31130))\n- \\[`pydoclint`] Stop parsing parameters at unknown NumPy and Google section headings (`DOC102`) ([#&#8203;30148](https://redirect.github.com/astral-sh/ruff/pull/30148))\n- \\[`pyflakes`] Report loop variables in nested branches shadowing imports (`F402`) ([#&#8203;30937](https://redirect.github.com/astral-sh/ruff/pull/30937))\n- \\[`pylint`] Allow `global` statements that skip an enclosing binding (`PLW0602`) ([#&#8203;29832](https://redirect.github.com/astral-sh/ruff/pull/29832))\n- \\[`pylint`] Check additional comprehension clauses (`PLR1736`) ([#&#8203;30320](https://redirect.github.com/astral-sh/ruff/pull/30320))\n- \\[`pylint`] Handle chained assignments in `eq-without-hash` (`PLW1641`) ([#&#8203;30991](https://redirect.github.com/astral-sh/ruff/pull/30991))\n- \\[`ruff`] Honor `noqa` suppressions for `needless-else` (`RUF047`) ([#&#8203;29671](https://redirect.github.com/astral-sh/ruff/pull/29671))\n- \\[`ruff`] Avoid flagging assignments inside `with` when the `yield` is outside (`RUF070`) ([#&#8203;31054](https://redirect.github.com/astral-sh/ruff/pull/31054))\n- \\[`pylint`] Flag `from` imports that resolve to the current module (`PLW0406`) ([#&#8203;31034](https://redirect.github.com/astral-sh/ruff/pull/31034))\n\n##### Rule changes\n\n- Recognize `frozendict.fromkeys` as immutable (`B008`, `B039`, `RUF009`) ([#&#8203;30890](https://redirect.github.com/astral-sh/ruff/pull/30890))\n\n- \\[`fastapi`] Avoid false positive for `Depends` shortcut (`FAST003`) ([#&#8203;30570](https://redirect.github.com/astral-sh/ruff/pull/30570))\n\n- \\[`ruff`] Clarify that `invalid-rule-code` also applies to rule names (`RUF102`) ([#&#8203;30657](https://redirect.github.com/astral-sh/ruff/pull/30657))\n\n- Improve the names of 196 lint rules ([#&#8203;30465](https://redirect.github.com/astral-sh/ruff/pull/30465), [#&#8203;30471](https://redirect.github.com/astral-sh/ruff/pull/30471), [#&#8203;30475](https://redirect.github.com/astral-sh/ruff/pull/30475), [#&#8203;30476](https://redirect.github.com/astral-sh/ruff/pull/30476), [#&#8203;30477](https://redirect.github.com/astral-sh/ruff/pull/30477), [#&#8203;30479](https://redirect.github.com/astral-sh/ruff/pull/30479), [#&#8203;30482](https://redirect.github.com/astral-sh/ruff/pull/30482), [#&#8203;30544](https://redirect.github.com/astral-sh/ruff/pull/30544), [#&#8203;30660](https://redirect.github.com/astral-sh/ruff/pull/30660))\n\n    <details markdown=\"1\">\n    <summary>Renamed rules</summary>\n\n  | Code       | Old name                                            | New name                                                |\n  | ---------- | --------------------------------------------------- | ------------------------------------------------------- |\n  | `A002`     | `builtin-argument-shadowing`                        | `builtin-parameter-shadowing`                           |\n  | `A006`     | `builtin-lambda-argument-shadowing`                 | `builtin-lambda-parameter-shadowing`                    |\n  | `ANN001`   | `missing-type-function-argument`                    | `unannotated-parameter`                                 |\n  | `ANN002`   | `missing-type-args`                                 | `unannotated-args`                                      |\n  | `ANN003`   | `missing-type-kwargs`                               | `unannotated-kwargs`                                    |\n  | `ANN201`   | `missing-return-type-public-function`               | `missing-return-annotation-for-public-function`         |\n  | `ANN202`   | `missing-return-type-private-function`              | `missing-return-annotation-for-private-function`        |\n  | `ANN204`   | `missing-return-type-special-method`                | `missing-return-annotation-for-special-method`          |\n  | `ANN205`   | `missing-return-type-static-method`                 | `missing-return-annotation-for-static-method`           |\n  | `ANN206`   | `missing-return-type-class-method`                  | `missing-return-annotation-for-class-method`            |\n  | `ARG001`   | `unused-function-argument`                          | `unused-function-parameter`                             |\n  | `ARG002`   | `unused-method-argument`                            | `unused-method-parameter`                               |\n  | `ARG003`   | `unused-class-method-argument`                      | `unused-class-method-parameter`                         |\n  | `ARG004`   | `unused-static-method-argument`                     | `unused-static-method-parameter`                        |\n  | `ARG005`   | `unused-lambda-argument`                            | `unused-lambda-parameter`                               |\n  | `ASYNC105` | `trio-sync-call`                                    | `trio-call-not-awaited`                                 |\n  | `ASYNC240` | `blocking-path-method-in-async-function`            | `blocking-path-call-in-async-function`                  |\n  | `B005`     | `strip-with-multi-characters`                       | `strip-with-duplicate-characters`                       |\n  | `B006`     | `mutable-argument-default`                          | `mutable-parameter-default`                             |\n  | `B008`     | `function-call-in-default-argument`                 | `function-call-in-parameter-default`                    |\n  | `B009`     | `get-attr-with-constant`                            | `getattr-with-constant`                                 |\n  | `B010`     | `set-attr-with-constant`                            | `setattr-with-constant`                                 |\n  | `B017`     | `assert-raises-exception`                           | `assert-raises-exception-or-base-exception`             |\n  | `B026`     | `star-arg-unpacking-after-keyword-arg`              | `star-arg-after-keyword`                                |\n  | `B034`     | `re-sub-positional-args`                            | `re-sub-positional-arguments`                           |\n  | `B043`     | `del-attr-with-constant`                            | `delattr-with-constant`                                 |\n  | `BLE001`   | `blind-except`                                      | `catch-exception-or-base-exception`                     |\n  | `COM819`   | `prohibited-trailing-comma`                         | `unnecessary-trailing-comma`                            |\n  | `D201`     | `blank-line-before-function`                        | `blank-line-before-function-docstring`                  |\n  | `D202`     | `blank-line-after-function`                         | `blank-line-after-function-docstring`                   |\n  | `D203`     | `incorrect-blank-line-before-class`                 | `incorrect-blank-line-before-class-docstring`           |\n  | `D204`     | `incorrect-blank-line-after-class`                  | `incorrect-blank-line-after-class-docstring`            |\n  | `D205`     | `missing-blank-line-after-summary`                  | `incorrect-blank-line-after-docstring-summary`          |\n  | `D207`     | `under-indentation`                                 | `under-indented-docstring-line`                         |\n  | `D208`     | `over-indentation`                                  | `over-indented-docstring-line`                          |\n  | `D209`     | `new-line-after-last-paragraph`                     | `missing-newline-after-last-docstring-paragraph`        |\n  | `D210`     | `surrounding-whitespace`                            | `whitespace-around-docstring-text`                      |\n  | `D211`     | `blank-line-before-class`                           | `blank-line-before-class-docstring`                     |\n  | `D212`     | `multi-line-summary-first-line`                     | `multiline-docstring-summary-on-separate-line`          |\n  | `D213`     | `multi-line-summary-second-line`                    | `multiline-docstring-summary-on-first-line`             |\n  | `D214`     | `overindented-section`                              | `over-indented-docstring-section`                       |\n  | `D215`     | `overindented-section-underline`                    | `over-indented-docstring-section-underline`             |\n  | `D300`     | `triple-single-quotes`                              | `unconventional-docstring-quotes`                       |\n  | `D400`     | `missing-trailing-period`                           | `docstring-summary-without-period`                      |\n  | `D401`     | `non-imperative-mood`                               | `non-imperative-docstring-summary`                      |\n  | `D403`     | `first-word-uncapitalized`                          | `docstring-starts-with-lowercase-letter`                |\n  | `D405`     | `non-capitalized-section-name`                      | `incorrectly-capitalized-docstring-section-name`        |\n  | `D406`     | `missing-new-line-after-section-name`               | `missing-newline-after-docstring-section-name`          |\n  | `D407`     | `missing-dashed-underline-after-section`            | `missing-docstring-section-underline`                   |\n  | `D408`     | `missing-section-underline-after-name`              | `blank-line-before-docstring-section-underline`         |\n  | `D409`     | `mismatched-section-underline-length`               | `incorrect-docstring-section-underline-length`          |\n  | `D410`     | `no-blank-line-after-section`                       | `missing-blank-line-after-docstring-section`            |\n  | `D411`     | `no-blank-line-before-section`                      | `missing-blank-line-before-docstring-section`           |\n  | `D412`     | `blank-lines-between-header-and-content`            | `extra-blank-line-before-docstring-section-content`     |\n  | `D413`     | `missing-blank-line-after-last-section`             | `missing-blank-line-after-last-docstring-section`       |\n  | `D415`     | `missing-terminal-punctuation`                      | `docstring-summary-without-terminal-punctuation`        |\n  | `D416`     | `missing-section-name-colon`                        | `docstring-section-name-without-colon`                  |\n  | `D417`     | `undocumented-param`                                | `undocumented-parameter`                                |\n  | `D420`     | `incorrect-section-order`                           | `incorrect-docstring-section-order`                     |\n  | `DOC102`   | `docstring-extraneous-parameter`                    | `extraneous-docstring-parameter`                        |\n  | `DOC201`   | `docstring-missing-returns`                         | `missing-docstring-returns-section`                     |\n  | `DOC202`   | `docstring-extraneous-returns`                      | `extraneous-docstring-returns-section`                  |\n  | `DOC402`   | `docstring-missing-yields`                          | `missing-docstring-yields-section`                      |\n  | `DOC403`   | `docstring-extraneous-yields`                       | `extraneous-docstring-yields-section`                   |\n  | `DOC501`   | `docstring-missing-exception`                       | `undocumented-raised-exception`                         |\n  | `DOC502`   | `docstring-extraneous-exception`                    | `extraneous-docstring-exception`                        |\n  | `E211`     | `whitespace-before-parameters`                      | `whitespace-before-open-bracket`                        |\n  | `E251`     | `unexpected-spaces-around-keyword-parameter-equals` | `unexpected-spaces-around-argument-or-parameter-equals` |\n  | `E301`     | `blank-line-between-methods`                        | `missing-blank-line-before-method`                      |\n  | `E302`     | `blank-lines-top-level`                             | `missing-blank-lines-before-top-level-definition`       |\n  | `E305`     | `blank-lines-after-function-or-class`               | `missing-blank-lines-after-top-level-definition`        |\n  | `E306`     | `blank-lines-before-nested-definition`              | `missing-blank-line-before-nested-definition`           |\n  | `EM101`    | `raw-string-in-exception`                           | `string-literal-in-exception`                           |\n  | `EM103`    | `dot-format-in-exception`                           | `str-format-in-exception`                               |\n  | `EXE001`   | `shebang-not-executable`                            | `non-executable-file-with-shebang`                      |\n  | `EXE002`   | `shebang-missing-executable-file`                   | `executable-file-without-shebang`                       |\n  | `F403`     | `undefined-local-with-import-star`                  | `star-import`                                           |\n  | `F405`     | `undefined-local-with-import-star-usage`            | `possibly-undefined-name-with-star-import`              |\n  | `F406`     | `undefined-local-with-nested-import-star-usage`     | `non-module-level-star-import`                          |\n  | `F501`     | `percent-format-invalid-format`                     | `percent-format-invalid-syntax`                         |\n  | `F504`     | `percent-format-extra-named-arguments`              | `percent-format-unused-named-arguments`                 |\n  | `F521`     | `string-dot-format-invalid-format`                  | `str-format-invalid-syntax`                             |\n  | `F522`     | `string-dot-format-extra-named-arguments`           | `str-format-unused-keyword-arguments`                   |\n  | `F523`     | `string-dot-format-extra-positional-arguments`      | `str-format-unused-positional-arguments`                |\n  | `F524`     | `string-dot-format-missing-arguments`               | `str-format-missing-arguments`                          |\n  | `F525`     | `string-dot-format-mixing-automatic`                | `str-format-mixed-placeholder-numbering`                |\n  | `FBT001`   | `boolean-type-hint-positional-argument`             | `boolean-annotated-positional-parameter`                |\n  | `FBT002`   | `boolean-default-value-positional-argument`         | `boolean-positional-parameter-default`                  |\n  | `FLY002`   | `static-join-to-f-string`                           | `unnecessary-str-join`                                  |\n  | `FURB101`  | `read-whole-file`                                   | `manual-path-read`                                      |\n  | `FURB103`  | `write-whole-file`                                  | `manual-path-write`                                     |\n  | `FURB110`  | `if-exp-instead-of-or-operator`                     | `if-expr-with-body-as-condition`                        |\n  | `FURB116`  | `f-string-number-format`                            | `sliced-integer-base-conversion`                        |\n  | `FURB152`  | `math-constant`                                     | `hardcoded-math-constant`                               |\n  | `FURB154`  | `repeated-global`                                   | `consecutive-global-or-nonlocal-statements`             |\n  | `G001`     | `logging-string-format`                             | `logging-str-format`                                    |\n  | `G201`     | `logging-exc-info`                                  | `logging-error-with-exc-info`                           |\n  | `INT001`   | `f-string-in-get-text-func-call`                    | `f-string-in-gettext-call`                              |\n  | `INT002`   | `format-in-get-text-func-call`                      | `str-format-in-gettext-call`                            |\n  | `INT003`   | `printf-in-get-text-func-call`                      | `printf-in-gettext-call`                                |\n  | `LOG002`   | `invalid-get-logger-argument`                       | `file-path-as-logger-name`                              |\n  | `LOG004`   | `log-exception-outside-except-handler`              | `logging-exception-outside-except-handler`              |\n  | `LOG007`   | `exception-without-exc-info`                        | `logging-exception-with-falsy-exc-info`                 |\n  | `LOG009`   | `undocumented-warn`                                 | `logging-warn-constant`                                 |\n  | `LOG014`   | `exc-info-outside-except-handler`                   | `logging-exc-info-outside-except-handler`               |\n  | `N801`     | `invalid-class-name`                                | `non-camel-case-class-name`                             |\n  | `N802`     | `invalid-function-name`                             | `non-lowercase-function-name`                           |\n  | `N803`     | `invalid-argument-name`                             | `non-lowercase-parameter-name`                          |\n  | `N804`     | `invalid-first-argument-name-for-class-method`      | `class-method-receiver-not-named-cls`                   |\n  | `N805`     | `invalid-first-argument-name-for-method`            | `instance-method-receiver-not-named-self`               |\n  | `N813`     | `camelcase-imported-as-lowercase`                   | `camel-case-imported-as-lowercase`                      |\n  | `N814`     | `camelcase-imported-as-constant`                    | `camel-case-imported-as-constant`                       |\n  | `N817`     | `camelcase-imported-as-acronym`                     | `camel-case-imported-as-acronym`                        |\n  | `N818`     | `error-suffix-on-exception-name`                    | `exception-class-without-error-suffix`                  |\n  | `PLE0211`  | `no-method-argument`                                | `method-without-parameters`                             |\n  | `PLE1205`  | `logging-too-many-args`                             | `logging-too-many-arguments`                            |\n  | `PLE1206`  | `logging-too-few-args`                              | `logging-too-few-arguments`                             |\n  | `PLE1507`  | `invalid-envvar-value`                              | `invalid-getenv-key`                                    |\n  | `PLE2510`  | `invalid-character-backspace`                       | `unescaped-backspace-character`                         |\n  | `PLE2512`  | `invalid-character-sub`                             | `unescaped-substitute-character`                        |\n  | `PLE2513`  | `invalid-character-esc`                             | `unescaped-escape-character`                            |\n  | `PLE2514`  | `invalid-character-nul`                             | `unescaped-null-character`                              |\n  | `PLE2515`  | `invalid-character-zero-width-space`                | `unescaped-zero-width-space-character`                  |\n  | `PLR0202`  | `no-classmethod-decorator`                          | `non-decorator-classmethod`                             |\n  | `PLR0203`  | `no-staticmethod-decorator`                         | `non-decorator-staticmethod`                            |\n  | `PLR0913`  | `too-many-arguments`                                | `too-many-parameters`                                   |\n  | `PLR0917`  | `too-many-positional-arguments`                     | `too-many-positional-parameters`                        |\n  | `PLR1704`  | `redefined-argument-from-local`                     | `redefined-parameter-from-local`                        |\n  | `PLR1708`  | `stop-iteration-return`                             | `raise-stop-iteration-in-generator`                     |\n  | `PLR6301`  | `no-self-use`                                       | `unused-self`                                           |\n  | `PLW0129`  | `assert-on-string-literal`                          | `assert-string-literal`                                 |\n  | `PLW0211`  | `bad-staticmethod-argument`                         | `bad-staticmethod-parameter`                            |\n  | `PLW2901`  | `redefined-loop-name`                               | `redefined-for-or-with-target`                          |\n  | `PT002`    | `pytest-fixture-positional-args`                    | `pytest-fixture-positional-arguments`                   |\n  | `PT019`    | `pytest-fixture-param-without-value`                | `pytest-fixture-parameter-without-value`                |\n  | `PT026`    | `pytest-use-fixtures-without-parameters`            | `pytest-use-fixtures-without-arguments`                 |\n  | `PT028`    | `pytest-parameter-with-default-argument`            | `pytest-parameter-with-default-value`                   |\n  | `PYI001`   | `unprefixed-type-param`                             | `public-type-var-in-stub`                               |\n  | `PYI003`   | `unrecognized-version-info-check`                   | `unrecognized-version-info-check-in-stub`               |\n  | `PYI004`   | `patch-version-comparison`                          | `patch-version-comparison-in-stub`                      |\n  | `PYI005`   | `wrong-tuple-length-version-comparison`             | `wrong-tuple-length-version-comparison-in-stub`         |\n  | `PYI007`   | `unrecognized-platform-check`                       | `unrecognized-platform-check-in-stub`                   |\n  | `PYI008`   | `unrecognized-platform-name`                        | `unrecognized-platform-name-in-stub`                    |\n  | `PYI011`   | `typed-argument-default-in-stub`                    | `complex-default-for-annotated-parameter-in-stub`       |\n  | `PYI012`   | `pass-in-class-body`                                | `pass-in-stub-class-body`                               |\n  | `PYI014`   | `argument-default-in-stub`                          | `complex-default-for-unannotated-parameter-in-stub`     |\n  | `PYI026`   | `type-alias-without-annotation`                     | `unannotated-type-alias-in-stub`                        |\n  | `PYI050`   | `no-return-argument-annotation-in-stub`             | `parameter-annotated-with-no-return`                    |\n  | `PYI051`   | `redundant-literal-union`                           | `literal-union-with-supertype`                          |\n  | `PYI053`   | `string-or-bytes-too-long`                          | `string-or-bytes-too-long-in-stub`                      |\n  | `PYI054`   | `numeric-literal-too-long`                          | `numeric-literal-too-long-in-stub`                      |\n  | `PYI057`   | `byte-string-usage`                                 | `deprecated-byte-string-type`                           |\n  | `PYI058`   | `generator-return-from-iter-method`                 | `iter-method-with-generator-return-annotation`          |\n  | `RET505`   | `superfluous-else-return`                           | `unnecessary-else-after-return`                         |\n  | `RET506`   | `superfluous-else-raise`                            | `unnecessary-else-after-raise`                          |\n  | `RET507`   | `superfluous-else-continue`                         | `unnecessary-else-after-continue`                       |\n  | `RET508`   | `superfluous-else-break`                            | `unnecessary-else-after-break`                          |\n  | `RUF008`   | `mutable-dataclass-default`                         | `mutable-dataclass-field-default`                       |\n  | `RUF009`   | `function-call-in-dataclass-default-argument`       | `function-call-in-dataclass-field-default`              |\n  | `RUF021`   | `parenthesize-chained-operators`                    | `unclear-boolean-precedence`                            |\n  | `RUF027`   | `missing-f-string-syntax`                           | `possibly-missing-f-string-prefix`                      |\n  | `RUF034`   | `useless-if-else`                                   | `if-expr-with-identical-branches`                       |\n  | `RUF040`   | `invalid-assert-message-literal-argument`           | `non-string-literal-as-assert-message`                  |\n  | `RUF061`   | `legacy-form-pytest-raises`                         | `pytest-legacy-callable-form`                           |\n  | `RUF100`   | `unused-noqa`                                       | `unused-suppression-comment`                            |\n  | `RUF101`   | `redirected-noqa`                                   | `renamed-rule-in-suppression-comment`                   |\n  | `RUF102`   | `invalid-rule-code`                                 | `unknown-rule-in-suppression-comment`                   |\n  | `S102`     | `exec-builtin`                                      | `exec`                                                  |\n  | `S106`     | `hardcoded-password-func-arg`                       | `hardcoded-password-argument`                           |\n  | `S107`     | `hardcoded-password-default`                        | `hardcoded-password-parameter-default`                  |\n  | `S307`     | `suspicious-eval-usage`                             | `eval`                                                  |\n  | `S312`     | `suspicious-telnet-usage`                           | `suspicious-telnetlib-usage`                            |\n  | `S321`     | `suspicious-ftp-lib-usage`                          | `suspicious-ftplib-usage`                               |\n  | `S608`     | `hardcoded-sql-expression`                          | `suspicious-sql-string-construction`                    |\n  | `SIM108`   | `if-else-block-instead-of-if-exp`                   | `if-else-assignment-to-same-variable`                   |\n  | `SIM113`   | `enumerate-for-loop`                                | `manual-loop-counter`                                   |\n  | `SIM114`   | `if-with-same-arms`                                 | `if-with-identical-branches`                            |\n  | `SIM115`   | `open-file-with-context-handler`                    | `open-file-without-context-manager`                     |\n  | `SIM212`   | `if-expr-with-twisted-arms`                         | `if-expr-with-negated-else-as-condition`                |\n  | `T203`     | `p-print`                                           | `pprint`                                                |\n  | `TC006`    | `runtime-cast-value`                                | `cast-with-unquoted-type`                               |\n  | `TRY002`   | `raise-vanilla-class`                               | `raise-exception-or-base-exception`                     |\n  | `TRY003`   | `raise-vanilla-args`                                | `raise-exception-with-message`                          |\n  | `TRY400`   | `error-instead-of-exception`                        | `logging-error-instead-of-exception`                    |\n  | `TRY401`   | `verbose-log-message`                               | `redundant-exception-in-logging-message`                |\n  | `UP008`    | `super-call-with-parameters`                        | `redundant-super-arguments`                             |\n  | `UP011`    | `lru-cache-without-parameters`                      | `lru-cache-call-without-arguments`                      |\n  | `UP013`    | `convert-typed-dict-functional-to-class`            | `functional-typed-dict`                                 |\n  | `UP014`    | `convert-named-tuple-functional-to-class`           | `functional-named-tuple`                                |\n  | `UP018`    | `native-literals`                                   | `unnecessary-literal-constructor`                       |\n  | `UP021`    | `replace-universal-newlines`                        | `subprocess-run-with-universal-newlines`                |\n  | `UP022`    | `replace-stdout-stderr`                             | `subprocess-run-with-piped-stdout-and-stderr`           |\n  | `UP030`    | `format-literals`                                   | `unnecessary-positional-str-format-indices`             |\n  | `UP032`    | `f-string`                                          | `str-format`                                            |\n  | `UP042`    | `replace-str-enum`                                  | `manual-str-enum`                                       |\n  | `UP043`    | `unnecessary-default-type-args`                     | `unnecessary-default-type-arguments`                    |\n\n    </details>\n\n##### Performance\n\n- Avoid per-character style lookups in diagnostic rendering ([#&#8203;30944](https://redirect.github.com/astral-sh/ruff/pull/30944))\n- Avoid quadratic fingerprint generation in GitLab reports ([#&#8203;30724](https://redirect.github.com/astral-sh/ruff/pull/30724))\n- Decode consecutive escapes in bytes literals without repeated searches ([#&#8203;30729](https://redirect.github.com/astral-sh/ruff/pull/30729))\n- Speed up normalization of snippet text in diagnostic rendering ([#&#8203;30878](https://redirect.github.com/astral-sh/ruff/pull/30878))\n\n##### CLI\n\n- Include rule names in warning and error messages ([#&#8203;30575](https://redirect.github.com/astral-sh/ruff/pull/30575))\n\n##### Documentation\n\n- Add OpenGraph unfurl image to docs ([#&#8203;22839](https://redirect.github.com/astral-sh/ruff/pull/22839))\n- Fix `PTH208` and `RUF056` documentation examples ([#&#8203;31039](https://redirect.github.com/astral-sh/ruff/pull/31039))\n- Remove Markdown support instructions for `ruff-pre-commit` ([#&#8203;30979](https://redirect.github.com/astral-sh/ruff/pull/30979))\n- \\[`airflow`] Fix `AIR003` documentation example ([#&#8203;31624](https://redirect.github.com/astral-sh/ruff/pull/31624))\n- \\[`flake8-pyi`] Document fix safety for `docstring-in-stub` (`PYI021`) ([#&#8203;31374](https://redirect.github.com/astral-sh/ruff/pull/31374))\n- \\[`pylint`] Fix `PLR0912` documentation example ([#&#8203;31371](https://redirect.github.com/astral-sh/ruff/pull/31371))\n- \\[`pyupgrade`] Clarify `UP006` fix safety ([#&#8203;30843](https://redirect.github.com/astral-sh/ruff/pull/30843))\n- \\[`refurb`] Document fix safety for `delete-full-slice` (`FURB131`) ([#&#8203;31379](https://redirect.github.com/astral-sh/ruff/pull/31379))\n- \\[`refurb`] Document fix safety for `implicit-cwd` (`FURB177`) ([#&#8203;31380](https://redirect.github.com/astral-sh/ruff/pull/31380))\n- \\[`ruff`] Document fix safety for `unused-unpacked-variable` (`RUF059`) ([#&#8203;31382](https://redirect.github.com/astral-sh/ruff/pull/31382))\n- \\[`ruff`] Fix `RUF043` documentation example ([#&#8203;31199](https://redirect.github.com/astral-sh/ruff/pull/31199))\n- \\[`ruff`] Fix `RUF104` documentation example ([#&#8203;31375](https://redirect.github.com/astral-sh/ruff/pull/31375))\n- \\[`ruff`] Make examples error out-of-the-box (`RUF026`, `RUF032`, `RUF039`, `RUF041`, `RUF045`, `RUF055`, `RUF064`) ([#&#8203;30581](https://redirect.github.com/astral-sh/ruff/pull/30581))\n- \\[`pylint`] Note that `__hash__` is unsound for mutable classes (`PLW1641`) ([#&#8203;31264](https://redirect.github.com/astral-sh/ruff/pull/31264))\n- Use dark colors for the rule legend in dark mode ([#&#8203;30754](https://redirect.github.com/astral-sh/ruff/pull/30754))\n\n##### Contributors\n\n- [@&#8203;MichaReiser](https://redirect.github.com/MichaReiser)\n- [@&#8203;baltasarblanco](https://redirect.github.com/baltasarblanco)\n- [@&#8203;shehryaur](https://redirect.github.com/shehryaur)\n- [@&#8203;KainanP](https://redirect.github.com/KainanP)\n- [@&#8203;AlexxRussell](https://redirect.github.com/AlexxRussell)\n- [@&#8203;cheeto734](https://redirect.github.com/cheeto734)\n- [@&#8203;chris-buckminster](https://redirect.github.com/chris-buckminster)\n- [@&#8203;Aschenbath](https://redirect.github.com/Aschenbath)\n- [@&#8203;charliermarsh](https://redirect.github.com/charliermarsh)\n- [@&#8203;fixfon](https://redirect.github.com/fixfon)\n- [@&#8203;MANOGNYA24](https://redirect.github.com/MANOGNYA24)\n- [@&#8203;tamird](https://redirect.github.com/tamird)\n- [@&#8203;SohamShrivastava](https://redirect.github.com/SohamShrivastava)\n- [@&#8203;CYJienn](https://redirect.github.com/CYJienn)\n- [@&#8203;vivodi](https://redirect.github.com/vivodi)\n- [@&#8203;LUX-ETVERITAS](https://redirect.github.com/LUX-ETVERITAS)\n- [@&#8203;sbc100](https://redirect.github.com/sbc100)\n- [@&#8203;hector2394](https://redirect.github.com/hector2394)\n- [@&#8203;cwkang1998](https://redirect.github.com/cwkang1998)\n- [@&#8203;Yoruxyv](https://redirect.github.com/Yoruxyv)\n- [@&#8203;DrSkyle](https://redirect.github.com/DrSkyle)\n- [@&#8203;Wimpykid1a](https://redirect.github.com/Wimpykid1a)\n- [@&#8203;dualfroz](https://redirect.github.com/dualfroz)\n- [@&#8203;janosh](https://redirect.github.com/janosh)\n- [@&#8203;ntBre](https://redirect.github.com/ntBre)\n\n</details>\n\n---\n\n### Configuration\n\n\ud83d\udcc5 **Schedule**: (UTC)\n\n- Branch creation\n  - On day 10 of the month (`* * 10 * *`)\n- Automerge\n  - At any time (no schedule defined)\n\n\ud83d\udea6 **Automerge**: Disabled by config. Please merge this manually once you are satisfied.\n\n\u267b **Rebasing**: Whenever PR becomes conflicted, or you tick the rebase/retry checkbox.\n\n\ud83d\udd15 **Ignore**: Close this PR and you won't be reminded about this update again.\n\n---\n\n - [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check this box\n\n---\n\nThis PR was generated by [Mend Renovate](https://mend.io/renovate/). View the [repository job log](https://developer.mend.io/github/curl/curl).\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS4yNS4wIiwibGFiZWxzIjpbXSwidGFyZ2V0QnJhbmNoIjoibWFzdGVyIiwidXBkYXRlZEluVmVyIjoiNDUuMjUuMCJ9-->\n",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T18:53:40Z",
+      "created_at": "2026-12-10T16:46:54Z",
+      "updated_at": "2026-12-10T18:54:31Z",
+      "html_url": "https://github.com/curl/curl/pull/24398",
+      "head_sha": "b5afab5420a906cac211bbb54a2845f49c53a7f7",
+      "base_ref": "master",
+      "additions": 1,
+      "deletions": 1,
+      "changed_files": 1,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "renovate[bot]",
+        "created_at": "2017-06-02T07:04:12Z",
+        "public_repos": 0,
+        "followers": 0,
+        "type": "Bot"
+      },
+      "labels": [
+        "documentation",
+        "CI"
+      ],
+      "files": [
+        {
+          "filename": ".github/scripts/requirements.txt",
+          "status": "modified",
+          "additions": 1,
+          "deletions": 1,
+          "patch": "@@ -5,4 +5,4 @@\n cmakelang==0.6.13\n codespell==2.4.3\n reuse==6.3.0\n-ruff==0.17.6\n+ruff==0.17.7"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "cancelled"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl intel C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl arm C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl clang krb5 LTO",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !ipv6 !--libcurl !--digest-auth",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-all",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !proxy !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl Fil-C",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-pkg MultiSSL !pc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM rustls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM mbedtls clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 2 +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 15.1, AM clang openssl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "openbsd 8.0, CM clang libressl x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "midnightbsd 4.0.4, CM clang gnutls x86_64",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "freebsd 14.3, AM clang openssl !examples arm64",
+          "status": "completed",
+          "conclusion": "cancelled"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    },
+    {
+      "repo": "curl/curl",
+      "number": 24388,
+      "title": "gitignore: ignore more generated files",
+      "body": "",
+      "state": "closed",
+      "merged": false,
+      "merged_at": null,
+      "closed_at": "2026-12-10T17:42:23Z",
+      "created_at": "2026-12-10T10:47:02Z",
+      "updated_at": "2026-12-10T17:42:30Z",
+      "html_url": "https://github.com/curl/curl/pull/24388",
+      "head_sha": "385c3268c60858c4ebe26835e279565144288cfe",
+      "base_ref": "master",
+      "additions": 23,
+      "deletions": 0,
+      "changed_files": 4,
+      "commits": null,
+      "comments": null,
+      "review_comments": null,
+      "author": {
+        "login": "bagder",
+        "created_at": "2010-01-05T21:58:22Z",
+        "public_repos": 53,
+        "followers": 8134,
+        "type": "User"
+      },
+      "labels": [
+        "tests"
+      ],
+      "files": [
+        {
+          "filename": "docs/examples/.gitignore",
+          "status": "modified",
+          "additions": 13,
+          "deletions": 0,
+          "patch": "@@ -6,20 +6,28 @@\n address-scope\n altsvc\n anyauthput\n+aws-sigv4\n block_ip\n cacertinmem\n+cainfo-blob\n certinfo\n chkspeed\n+clientcert-blob\n+conditional\n connect-to\n+cookie\n cookie_interface\n+cookiejar\n crawler\n debug\n default-scheme\n+doh\n ephiperfifo\n evhiperfifo\n externalsocket\n fileupload\n ftp-delete\n+ftp-listonly\n ftp-wildcard\n ftpget\n ftpgetinfo\n@@ -49,6 +57,7 @@ httpcustomheader\n httpput\n httpput-postfields\n https\n+httpsig\n imap-append\n imap-authzid\n imap-copy\n@@ -67,6 +76,7 @@ imap-tls\n interface\n ipv6\n keepalive\n+limit-rate\n localport\n log_failed_transfers\n maxconnects\n@@ -79,8 +89,10 @@ multi-legacy\n multi-post\n multi-single\n multi-uv\n+nagle\n netrc\n parseurl\n+path-as-is\n persistent\n pop3-authzid\n pop3-dele\n@@ -123,6 +135,7 @@ smtp-vrfy\n sslbackend\n synctime\n threaded\n+trailer\n unixsocket\n url2file\n urlapi"
+        },
+        {
+          "filename": "tests/libtest/.gitignore",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -4,4 +4,8 @@\n \n libtests\n libtests.c\n+lib[0-9]*\n+!lib[0-9]*.c\n lib1521.c\n+bundle.c\n+bundle"
+        },
+        {
+          "filename": "tests/tunit/.gitignore",
+          "status": "modified",
+          "additions": 4,
+          "deletions": 0,
+          "patch": "@@ -4,3 +4,7 @@\n \n tunits\n tunits.c\n+tool[0-9]*\n+!tool[0-9]*.c\n+bundle\n+bundle.c"
+        },
+        {
+          "filename": "tests/unit/.gitignore",
+          "status": "modified",
+          "additions": 2,
+          "deletions": 0,
+          "patch": "@@ -4,3 +4,5 @@\n \n units\n units.c\n+unit[0-9]*\n+!unit[0-9]*.c"
+        }
+      ],
+      "check_runs": [
+        {
+          "name": "CM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM in-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "missing files",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree !perl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree docs",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM out-of-tree (debug)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CodeQL",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM quiche",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM gnutls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM ucrt-x86_64 wolfssl U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel dev debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-aarch64 schannel R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 openssl uwp",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM ucrt-x86_64 schannel U torture",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msys2, AM x86_64 default R",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, CM clang-x86_64 gnutls libssh",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "mingw, AM clang-x86_64 default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 4.8.1-x86_64 schannel !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 7.3.0-x86_64 MultiSSL U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 9.5.0-x86_64 schannel",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 6.4.0-i686 schannel !unity",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "dl-mingw, CM 16.2.0-x86_64 schannel +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "cygwin, CM x86_64 openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-uwp !ssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM x64-windows openssl +examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "msvc, CM arm64-windows schannel U",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM IntelC openssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy H3 c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM event-based",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer H3 c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl i686",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM !ssl !http !smtp !imap",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM thread-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr c-ares",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Slackware GnuTLS gssapi gcc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl default",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM duphandle",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM memory-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM clang-tidy",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM address-sanitizer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM Alpine MUSL https-rr",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM curl_global_init_mem debug valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl https-only",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl arm C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !ipv6 !--libcurl !--digest-auth",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl clang krb5 LTO",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl krb5",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM boringssl",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl intel C89",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-all",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM mbedtls clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl torture 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl -O3 libssh valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM openssl libssh2 sync-resolver valgrind 2 +analyzer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl !proxy !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-pkg MultiSSL !pc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl ubuntu-22.04-arm",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM rustls valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl c-ares debug",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls-prev",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM libressl clang",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl clang krb5 openldap static",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM mbedtls gss valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl Fil-C",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM awslc",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM wolfssl-opensslextra valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM openssl libssh !examples",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "AM rustls",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 2",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "CM libressl krb5 valgrind 1",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "C (Linux)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "C (Windows)",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "GHA and Python",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "_derived_counts": true,
+      "files_truncated": false
+    }
+  ]
+}
