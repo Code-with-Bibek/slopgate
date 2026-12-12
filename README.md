@@ -1,8 +1,8 @@
-# SlopGate — AI-slop PR triage for maintainers
+# SlopGate: AI slop PR triage for maintainers
 
-A transparent gate that scores GitHub pull requests for AI-generated slop
-before a maintainer spends time on them. Built for the hackathon mission
-(project #2, score 83.0, after Aapda Desk at 83.5).
+A transparent gate that scores GitHub pull requests for AI generated slop
+before a maintainer spends time on them. Every signal and weight is
+public, and what the gate cannot check is listed instead of guessed.
 
 ## What it does
 
@@ -22,18 +22,23 @@ before a maintainer spends time on them. Built for the hackathon mission
    fetches it from the GitHub API with no key. `POST /api/refresh` pulls
    the 5 newest open curl/curl PRs.
 
-No agents, no LLM. The pipeline is deterministic Python a 3rd-semester
-data-science student can explain to judges. There is nothing to
-hallucinate — every number comes from the PR itself or public GitHub data.
+No agents, no LLM. The pipeline is deterministic Python. There is
+nothing to hallucinate: every number comes from the PR itself or
+public GitHub data.
 
 ## Run it
 
 ```bash
-cd ~/workspace/hackathon-mission/slopgate
+git clone https://github.com/Code-with-Bibek/slopgate.git
+cd slopgate
 python3 server.py        # Python 3.10+ standard library; curl for live
 # fetches when available (urllib fallback). No packages to install.
 # open http://localhost:8001
 ```
+
+The bundled queue of 26 real PRs works offline. Live triage of any
+public PR needs network access to the GitHub API (no key; the
+unauthenticated rate limit applies, see "Data honesty").
 
 Endpoints: `/api/state`, `/api/eval`, `/api/triage?repo=owner/name&number=N`,
 `POST /api/refresh`.
@@ -73,8 +78,6 @@ Endpoints (full list): `/api/state` (bundled queue), `/api/sample` (back
 to the bundled queue after a live refresh), `POST /api/refresh` (triage
 the 5 newest OPEN curl/curl PRs live), `/api/triage?repo=owner/name&number=N`
 (triage one live public PR), `/api/eval` (measured eval numbers).
-To stop the server: `kill $(cat /tmp/slopgate.pid)` (PID file written on
-start by the nohup command above).
 
 ## Data honesty — read this before demoing
 
@@ -140,4 +143,9 @@ start by the nohup command above).
 - Optional LLM claim extraction (Gemini Flash free tier) — the
   deterministic claim check ships first; an LLM would only summarise
   evidence the pipeline produced, never decide the verdict.
-- GitHub publish (build verified here; publish is a separate approved step).
+- Packaging as a GitHub Action so maintainers can run it on their own
+  repositories without hosting the server.
+
+## Licence
+
+MIT. See LICENSE.
